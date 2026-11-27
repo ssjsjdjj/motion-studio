@@ -1,0 +1,4 @@
+import {createServer} from 'node:http';import worker from '../dist/server/index.js';
+const port=Number(process.env.PORT||4317);
+const server=createServer(async(req,res)=>{try{const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>9_000_000){res.writeHead(413);res.end('Image too large');return;}chunks.push(chunk);}const request=new Request('http://127.0.0.1:'+port+req.url,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:Buffer.concat(chunks)});const response=await worker.fetch(request,{FAL_KEY:process.env.FAL_KEY||''});res.writeHead(response.status,Object.fromEntries(response.headers));if(response.body)for await(const part of response.body)res.write(part);res.end();}catch{res.writeHead(500);res.end('Local preview error');}});
+server.listen(port,'127.0.0.1',()=>console.log('Local: http://127.0.0.1:'+port));process.on('SIGINT',()=>server.close(()=>process.exit()));
