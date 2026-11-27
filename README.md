@@ -27,3 +27,11 @@ node scripts/dev.mjs
 接口依据：
 - https://fal.ai/models/wan/v2.6/image-to-video/api
 - https://fal.ai/docs/documentation/model-apis/inference/queue
+
+## 回归测试
+
+运行 `node --test tests/*.test.mjs` 检查接口和前端状态恢复。前端测试使用独立 DOM 测试桩覆盖草稿、上传验证、过期请求隔离、图片处理缓存、元数据与记录撤销；不控制真实浏览器或打开文件选择框。
+
+`node tests/fixture-server.mjs` 启动仅本机可访问的 4320 端口，用于浏览器流程验证。通过 `?scenario=success`、`transient`、`failure`、`submit-error`、`unconfigured` 选择模拟服务状态。该服务不会调用模型或产生费用，测试页有明确标识；示例视频仅为接口文档中的公开样片。此模拟服务没有接入生产 Worker。
+
+生产 Worker 的唯一入口源文件为 `worker/api.js`，静态资源来自 `web/`，构建后全部封装进 `dist/server/index.js`。
